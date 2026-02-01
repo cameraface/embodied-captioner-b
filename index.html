@@ -1,0 +1,267 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.2">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!doctype html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="utf-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width,initial-scale=1" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Embodied Captioner (B)&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 16px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>video, canvas { width: min(480px, 100%); border: 1px solid #ddd; border-radius: 8px; background: #000; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button { padding: 10px 14px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button:active { transform: translateY(1px); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card { border: 1px solid #eee; border-radius: 10px; padding: 12px; max-width: 520px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.caption { font-size: 16px; line-height: 1.4; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.small { font-size: 12px; color: #555; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>label { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;h2&gt;Embodied Captioner (B) — iPad Camera&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;p class="small"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>This demo does &lt;b&gt;not&lt;/b&gt; record or upload video. It compares consecutive frames locally to detect change and outputs constrained captions.</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="startBtn"&gt;Start camera&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="stopBtn" disabled&gt;Stop&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="margin-top:10px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label&gt;&lt;input type="checkbox" id="mirror" checked&gt; Mirror&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label&gt;&lt;input type="checkbox" id="debug"&gt; Debug overlay&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="margin-top:10px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;video id="video" playsinline autoplay muted&gt;&lt;/video&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;canvas id="view" width="480" height="360" style="margin-top:10px;"&gt;&lt;/canvas&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card" style="flex: 1 1 320px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;&lt;b&gt;Constrained caption&lt;/b&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="caption" class="caption" style="margin-top:8px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Press “Start camera”, point at a table, then move one object.</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;hr style="border:none;border-top:1px solid #eee;margin:12px 0;"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="mono" id="telemetry"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p class="small" style="margin-top:12px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Allowed outputs are intentionally limited:</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;br&gt;• “I see motion: [left/center/right].”</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;br&gt;• “Change detected: likely object moved [left/center/right].”</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;br&gt;• “Uncertain: please move one object clearly.”</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const video = document.getElementById('video');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const canvas = document.getElementById('view');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const ctx = canvas.getContext('2d', { willReadFrequently: true });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const startBtn = document.getElementById('startBtn');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const stopBtn = document.getElementById('stopBtn');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const captionEl = document.getElementById('caption');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const telemetryEl = document.getElementById('telemetry');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const mirror = document.getElementById('mirror');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const debug = document.getElementById('debug');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Downscale for fast diffing</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const W = 160, H = 120;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const tiny = document.createElement('canvas');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>tiny.width = W; tiny.height = H;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const tctx = tiny.getContext('2d', { willReadFrequently: true });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>let stream = null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let rafId = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>let prev = null; // Uint8Array grayscale</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let lastCaptionAt = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Tuning</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const DIFF_THRESHOLD = 18; <span class="Apple-converted-space">    </span>// per-pixel grayscale delta to count as "changed"</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const MOTION_PIXELS_MIN = 450; // how many pixels must change to consider real motion</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const CAPTION_COOLDOWN_MS = 350;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function toGray(imgData) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const d = imgData.data;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const g = new Uint8Array(W * H);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Luma approx</p>
+<p class="p1"><span class="Apple-converted-space">    </span>for (let i = 0, j = 0; i &lt; d.length; i += 4, j++) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>g[j] = (0.2126 * d[i] + 0.7152 * d[i+1] + 0.0722 * d[i+2]) | 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return g;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function regionFromX(avgX) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (avgX &lt; W * 0.33) return "left";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (avgX &lt; W * 0.66) return "center";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return "right";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function setCaption(text) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>captionEl.textContent = text;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function loop(ts) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Draw to main canvas (pretty view)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.save();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.clearRect(0, 0, canvas.width, canvas.height);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (mirror.checked) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.translate(canvas.width, 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.scale(-1, 1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.drawImage(video, 0, 0, canvas.width, canvas.height);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>ctx.restore();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Draw to tiny canvas for analysis</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tctx.save();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tctx.clearRect(0, 0, W, H);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (mirror.checked) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>tctx.translate(W, 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>tctx.scale(-1, 1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tctx.drawImage(video, 0, 0, W, H);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tctx.restore();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const img = tctx.getImageData(0, 0, W, H);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cur = toGray(img);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let motionPixels = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let sumX = 0, sumY = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (prev) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; cur.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const delta = Math.abs(cur[i] - prev[i]);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (delta &gt; DIFF_THRESHOLD) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>motionPixels++;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const x = i % W;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const y = (i / W) | 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>sumX += x;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>sumY += y;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const now = performance.now();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cooldownOk = (now - lastCaptionAt) &gt; CAPTION_COOLDOWN_MS;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let motionRegion = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (motionPixels &gt; MOTION_PIXELS_MIN) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const avgX = sumX / motionPixels;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>motionRegion = regionFromX(avgX);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (cooldownOk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Constrained language outputs</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// We alternate between “motion” and “change detected” phrasing.</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const phrase = (Math.random() &lt; 0.5)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>? `I see motion: ${motionRegion}.`</p>
+<p class="p1"><span class="Apple-converted-space">          </span>: `Change detected: likely object moved ${motionRegion}.`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>setCaption(phrase);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>lastCaptionAt = now;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (prev &amp;&amp; cooldownOk &amp;&amp; motionPixels &gt; 120 &amp;&amp; motionPixels &lt;= MOTION_PIXELS_MIN) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// low confidence movement</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setCaption("Uncertain: please move one object clearly.");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>lastCaptionAt = now;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Debug overlay</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (debug.checked &amp;&amp; motionRegion) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.save();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.globalAlpha = 0.25;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fillStyle = "#fff";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (motionRegion === "left") ctx.fillRect(0, 0, canvas.width/3, canvas.height);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (motionRegion === "center") ctx.fillRect(canvas.width/3, 0, canvas.width/3, canvas.height);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (motionRegion === "right") ctx.fillRect(2*canvas.width/3, 0, canvas.width/3, canvas.height);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.restore();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>telemetryEl.textContent =</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`tiny=${W}x${H}\n` +</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`diff_threshold=${DIFF_THRESHOLD}\n` +</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`motion_pixels=${motionPixels}\n` +</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`motion_pixels_min=${MOTION_PIXELS_MIN}\n` +</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`region=${motionRegion ?? "none"}\n`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>prev = cur;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>rafId = requestAnimationFrame(loop);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>async function start() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// iPad Safari: ask for rear camera if available</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const constraints = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>audio: false,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>video: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>facingMode: { ideal: "environment" },</p>
+<p class="p1"><span class="Apple-converted-space">          </span>width: { ideal: 1280 },</p>
+<p class="p1"><span class="Apple-converted-space">          </span>height: { ideal: 720 }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>stream = await navigator.mediaDevices.getUserMedia(constraints);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>video.srcObject = stream;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>startBtn.disabled = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>stopBtn.disabled = false;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>setCaption("Camera running. Move one object on the table.");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>prev = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Start loop</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (rafId) cancelAnimationFrame(rafId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>rafId = requestAnimationFrame(loop);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>} catch (err) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>console.error(err);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setCaption("Camera error. Ensure you opened this page via HTTPS and allowed camera permission.");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function stop() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (rafId) cancelAnimationFrame(rafId);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>rafId = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (stream) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>stream.getTracks().forEach(t =&gt; t.stop());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>stream = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>video.srcObject = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>prev = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>startBtn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>stopBtn.disabled = true;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>setCaption("Stopped.");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>startBtn.addEventListener('click', start);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>stopBtn.addEventListener('click', stop);</p>
+<p class="p1">})();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
